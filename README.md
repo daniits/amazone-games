@@ -9,6 +9,7 @@ Each game lives in its own folder and is developed on its own branch.
 | # | Game | Folder | Branch | Status |
 |---|------|--------|--------|--------|
 | 1 | Color Bus Jam | `color-bus-jam/` | `color-bus-jam` | In development |
+| 2 | Tiny Zoo: Learn & Play | `tiny-zoo/` | `tiny-zoo` | In development |
 
 <!-- Add a new row here for each new game. -->
 
@@ -17,7 +18,9 @@ Each game lives in its own folder and is developed on its own branch.
 ```
 amazone-games/
 ├── README.md
+├── docs/               # game pages and privacy policies (one folder per game)
 ├── color-bus-jam/      # one folder per game
+├── tiny-zoo/
 └── <next-game>/
 ```
 
