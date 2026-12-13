@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Tiny Zoo: Learn & Play",
+    "slug": "tiny-zoo",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#7FD3FF",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tinyzoo.learnandplay"
+    },
+    "android": {
+      "package": "com.tinyzoo.learnandplay",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#7FD3FF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 280,
+          "resizeMode": "contain",
+          "backgroundColor": "#7FD3FF"
+        }
+      ]
+    ]
+  }
+}
