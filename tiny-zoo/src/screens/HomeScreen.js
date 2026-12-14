@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Background from '../components/Background';
 import IconButton from '../components/IconButton';
@@ -60,11 +60,11 @@ function TileArt({ game, size }) {
   );
 }
 
-function GameTile({ game, width, height, s, onPress, delay }) {
+function GameTile({ game, width, height, s, onPress, delay, stars }) {
   const appear = useAppear(delay);
   const press = useState(() => new Animated.Value(1))[0];
   const springTo = (toValue) => Animated.spring(press, { toValue, useNativeDriver: true, speed: 40, bounciness: 10 }).start();
-  const art = Math.min(height * 0.56, width * 0.6);
+  const art = Math.min(height * 0.5, width * 0.55);
 
   return (
     <Pressable
@@ -93,11 +93,67 @@ function GameTile({ game, width, height, s, onPress, delay }) {
         <LinearGradient colors={[lighten(game.color, 0.35), game.color]} style={[styles.tileInner, { borderRadius: 22 * s, marginBottom: 6 * s }]}>
           <View style={[styles.gloss, { borderRadius: 22 * s }]} />
           <TileArt game={game} size={art} />
-          <Text allowFontScaling={false} style={[styles.tileTitle, { fontSize: 20 * s }, inkShadow(20 * s)]} numberOfLines={1} adjustsFontSizeToFit>
+          <Text allowFontScaling={false} style={[styles.tileTitle, { fontSize: 21 * s }, inkShadow(21 * s)]} numberOfLines={1} adjustsFontSizeToFit>
             {game.title}
           </Text>
+          <View style={[styles.skill, { borderRadius: 12 * s, paddingHorizontal: 10 * s, paddingVertical: 1 * s, marginTop: 3 * s }]}>
+            <Text allowFontScaling={false} style={[styles.skillText, { fontSize: 13 * s }]} numberOfLines={1}>
+              {game.skill}
+            </Text>
+          </View>
         </LinearGradient>
+        {stars > 0 ? (
+          <View style={[styles.starBadge, { top: -10 * s, right: -8 * s, height: 32 * s, borderRadius: 16 * s, paddingHorizontal: 8 * s, borderWidth: Math.max(2, 2.5 * s) }]}>
+            <Pic name="star" size={20 * s} />
+            <Text allowFontScaling={false} style={[styles.starBadgeText, { fontSize: 15 * s, marginLeft: 3 * s }]}>
+              {stars}
+            </Text>
+          </View>
+        ) : null}
       </Animated.View>
+    </Pressable>
+  );
+}
+
+/** A peek at the zoo under the games: the animals collected so far, and how many are left. */
+function ZooStrip({ count, width, s, onPress }) {
+  const pic = 46 * s;
+  // Room left for pictures after the label, the arrow and the padding; one slot stays free for
+  // the silhouette of the next animal to win.
+  const room = width - 2 * 12 * s - 2 * Math.max(2, 3 * s) - 150 * s - 44 * s - 12 * s;
+  const fit = Math.max(1, Math.floor((room + 6 * s) / (pic + 6 * s)) - 1);
+  const shown = ANIMALS.slice(0, Math.min(count, fit));
+  const locked = ANIMALS.length - count;
+  return (
+    <Pressable
+      onPress={() => {
+        SoundManager.play('click');
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Open my zoo"
+    >
+      <View style={[styles.strip, { width, borderRadius: 24 * s, borderWidth: Math.max(2, 3 * s), borderBottomWidth: Math.max(4, 7 * s), padding: 12 * s }]}>
+        <View style={{ width: 150 * s }}>
+          <Text allowFontScaling={false} style={[styles.stripTitle, { fontSize: 22 * s }]}>
+            My Zoo
+          </Text>
+          <Text allowFontScaling={false} style={[styles.stripSub, { fontSize: 13 * s }]}>
+            {locked > 0 ? `${locked} animals to find!` : 'You found them all!'}
+          </Text>
+        </View>
+        <View style={[styles.stripPics, { gap: 6 * s }]}>
+          {shown.map((a) => (
+            <Pic key={a.id} name={a.id} size={pic} />
+          ))}
+          {locked > 0 ? <Pic name={ANIMALS[count].id} size={pic} silhouette /> : null}
+        </View>
+        <View style={[styles.stripGo, { width: 44 * s, height: 44 * s, borderRadius: 22 * s, borderWidth: Math.max(2, 2.5 * s) }]}>
+          <Text allowFontScaling={false} style={[styles.stripGoText, { fontSize: 24 * s, lineHeight: 28 * s }]}>
+            ›
+          </Text>
+        </View>
+      </View>
     </Pressable>
   );
 }
@@ -116,14 +172,19 @@ export default function HomeScreen({ onPlay, onZoo }) {
   }, []);
 
   const topH = 78 * s;
-  const gap = 16 * s;
-  const cols = 3;
-  const tileW = Math.min(230 * s, (w - 48 * s - gap * (cols - 1)) / cols);
-  const tileH = Math.min(tileW * 0.82, (h - topH - 30 * s - gap) / 2);
+  const gap = 18 * s;
+  // Three columns on a landscape screen; two on a tall one (a phone held upright, a narrow window).
+  const cols = w / h < 1.25 ? 2 : 3;
+  const side = 24 * s;
+  const tileW = Math.min(280 * s, (w - side * 2 - gap * (cols - 1)) / cols);
+  // Tiles keep a comfortable size: when they do not fit the screen, the page scrolls.
+  const tileH = tileW * 0.8;
+  const gridW = tileW * cols + gap * (cols - 1);
 
   return (
     <View style={styles.root}>
-      <Background />
+      {/* On a wide screen the top bar would cover the sun, so Home shows the sky without it. */}
+      <Background sun={w / h < 1.25} />
       <View style={[styles.safe, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
         <View style={[styles.top, { height: topH, paddingHorizontal: 16 * s }]}>
           <Animated.View style={[styles.logo, { transform: [{ scale: titleIn }] }]}>
@@ -162,13 +223,27 @@ export default function HomeScreen({ onPlay, onZoo }) {
             <IconButton image="gear" size={46 * s} label="Settings for grown-ups" onPress={() => setGate('gate')} />
           </View>
         </View>
-        <View style={styles.center}>
-          <View style={[styles.grid, { width: tileW * cols + gap * (cols - 1), gap }]}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[styles.scrollContent, { paddingTop: 12 * s, paddingBottom: 28 * s, gap }]}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={[styles.grid, { width: gridW, gap }]}>
             {GAMES.map((game, i) => (
-              <GameTile key={game.id} game={game} width={tileW} height={tileH} s={s} delay={80 + i * 70} onPress={onPlay} />
+              <GameTile
+                key={game.id}
+                game={game}
+                width={tileW}
+                height={tileH}
+                s={s}
+                delay={80 + i * 70}
+                stars={progress.sets[game.id] || 0}
+                onPress={onPlay}
+              />
             ))}
           </View>
-        </View>
+          <ZooStrip count={progress.zoo} width={gridW} s={s} onPress={onZoo} />
+        </ScrollView>
       </View>
       {gate === 'gate' ? <ParentGate s={s} onPass={() => setGate('settings')} onClose={() => setGate(null)} /> : null}
       {gate === 'settings' ? <SettingsModal s={s} onClose={() => setGate(null)} /> : null}
@@ -221,8 +296,11 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: FONT.bold,
   },
-  center: {
+  scroll: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -253,6 +331,54 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: FONT.bold,
     marginTop: 4,
+  },
+  skill: {
+    backgroundColor: 'rgba(46, 36, 89, 0.28)',
+  },
+  skillText: {
+    color: '#FFFFFF',
+    fontFamily: FONT.semi,
+  },
+  starBadge: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: THEME.cream,
+    borderColor: THEME.ink,
+  },
+  starBadgeText: {
+    color: THEME.textInk,
+    fontFamily: FONT.bold,
+  },
+  strip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: THEME.cream,
+    borderColor: THEME.ink,
+  },
+  stripTitle: {
+    color: THEME.textInk,
+    fontFamily: FONT.bold,
+  },
+  stripSub: {
+    color: THEME.textDim,
+    fontFamily: FONT.semi,
+  },
+  stripPics: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  stripGo: {
+    backgroundColor: THEME.orange,
+    borderColor: THEME.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stripGoText: {
+    color: '#FFFFFF',
+    fontFamily: FONT.bold,
   },
   abc: {
     color: '#FFFFFF',

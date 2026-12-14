@@ -28,6 +28,16 @@ The strokes are cut into checkpoints 5 units apart; the finger reaches a checkpo
 and may skip ahead up to 4 checkpoints, so tracing is forgiving but cannot be done with one tap.
 A stroke can be traced from either end. The green dot marks where to start.
 
+## Opening and Home
+
+When the app opens, the native splash screen (`assets/splash-icon.png`, from `app.json`) stays up
+until fonts and saved progress have loaded. It is then replaced by an animated title card
+(`src/components/SplashIntro.js`, about 2.6 seconds, a tap skips it). The native splash only
+exists in an installed build; Expo Go and the web show only the animated card.
+
+The Home screen scrolls: three columns of game tiles on a landscape screen, two on a tall one,
+each with its skill and the stars earned in it, then a strip with the animals in My Zoo.
+
 ## Grown-ups
 
 The gear on the Home screen opens a **Parent Gate** (a random multiplication with four answers)
@@ -116,7 +126,7 @@ tiny-zoo/
     ├── services/               # SoundManager (effects + haptics), Voice (text-to-speech)
     ├── storage/storage.js      # AsyncStorage read/write with data validation
     ├── utils/                  # layout scale, random helpers, animation hooks, colors
-    ├── components/             # DragDrop, GameHeader, RewardModal, ParentGate, SettingsModal, …
+    ├── components/             # SplashIntro, DragDrop, GameHeader, RewardModal, ParentGate, …
     └── screens/
         ├── HomeScreen.js
         ├── ZooScreen.js

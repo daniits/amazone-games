@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FONT, THEME } from './src/constants/theme';
 import { AppProvider, useApp } from './src/context/AppContext';
+import SplashIntro from './src/components/SplashIntro';
 import GameShell from './src/screens/GameShell';
 import HomeScreen from './src/screens/HomeScreen';
 import ZooScreen from './src/screens/ZooScreen';
@@ -27,6 +28,8 @@ function Root() {
   const ready = dataReady && (fontsLoaded || !!fontError);
   const [screen, setScreen] = useState('home'); // 'home' | 'zoo' | 'game'
   const [gameId, setGameId] = useState(null);
+  // The animated title card: 'show' -> 'leaving' (Home mounts under it while it fades) -> 'gone'.
+  const [intro, setIntro] = useState('show');
   const screenRef = useRef(screen);
 
   useEffect(() => {
@@ -66,7 +69,7 @@ function Root() {
   return (
     <View style={styles.root}>
       <StatusBar hidden />
-      {screen === 'home' ? (
+      {intro !== 'show' && screen === 'home' ? (
         <HomeScreen
           onPlay={(id) => {
             setGameId(id);
@@ -77,6 +80,7 @@ function Root() {
       ) : null}
       {screen === 'zoo' ? <ZooScreen onHome={goHome} /> : null}
       {screen === 'game' && gameId ? <GameShell gameId={gameId} onHome={goHome} onZoo={() => setScreen('zoo')} /> : null}
+      {intro !== 'gone' ? <SplashIntro onFinish={() => setIntro('leaving')} onHidden={() => setIntro('gone')} /> : null}
     </View>
   );
 }
